@@ -1,0 +1,60 @@
+
+<div class="container py-5">
+  <div class="card shadow-sm border-0 mx-auto" style="max-width: 440px;">
+    <div class="card-body p-4 p-md-5">
+
+      <h2 class="fw-bold mb-2">Iniciar sesión</h2>
+      <p class="text-secondary mb-4">
+        Ingresa a tu cuenta del foro.
+      </p>
+
+      @if (error) {
+        <div class="alert alert-danger" role="alert">
+          {{ error }}
+        </div>
+      }
+
+      <form #form="ngForm" (ngSubmit)="ingresar()">
+
+        <div class="mb-3">
+          <label for="correo" class="form-label">Correo electrónico</label>
+          <input id="correo"
+                 type="email"
+                 class="form-control"
+                 name="correo"
+                 [(ngModel)]="correo"
+                 required email>
+        </div>
+
+        <div class="mb-3">
+          <label for="clave" class="form-label">Contraseña</label>
+          <input id="clave"
+                 type="password"
+                 class="form-control"
+                 name="clave"
+                 [(ngModel)]="clave"
+                 required>
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary w-100"
+                [disabled]="form.invalid">
+          Ingresar
+        </button>
+
+      </form>
+
+      <div class="text-center mt-4">
+        <a routerLink="/recuperar-password">
+          ¿Olvidaste tu contraseña?
+        </a>
+      </div>
+
+      <div class="text-center mt-3">
+        ¿No tienes cuenta?
+        <a routerLink="/registro">Regístrate</a>
+      </div>
+
+    </div>
+  </div>
+</div>

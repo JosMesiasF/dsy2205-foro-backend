@@ -17,7 +17,7 @@ import java.util.Map;
 public class UsuarioAutenticacionService {
 
     private final RestClient cliente = RestClient.create(
-            "http://localhost:8081");
+            System.getenv().getOrDefault("USUARIOS_SERVICE_URL", "http://localhost:8081"));
 
     public record UsuarioRemoto(
             Long id,

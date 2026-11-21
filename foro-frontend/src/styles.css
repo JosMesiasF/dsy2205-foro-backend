@@ -1,0 +1,87 @@
+
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+:root {
+  --nexo-primary: #2563eb;
+  --nexo-dark: #111c35;
+  --nexo-text: #24324a;
+  --nexo-muted: #64748b;
+  --nexo-background: #f5f7fb;
+  --nexo-radius: 18px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--nexo-background);
+  color: var(--nexo-text);
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  letter-spacing: -0.035em;
+}
+
+.card {
+  border-radius: var(--nexo-radius);
+}
+
+.btn {
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 0.6rem 1rem;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background-color: var(--nexo-primary);
+  border-color: var(--nexo-primary);
+}
+
+.btn-primary:hover {
+  background-color: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.btn-outline-primary {
+  color: var(--nexo-primary);
+  border-color: #bfdbfe;
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--nexo-primary);
+  border-color: var(--nexo-primary);
+  color: white;
+}
+
+.form-control,
+.form-select {
+  border: 1px solid #dbe3ef;
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--nexo-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+a {
+  transition: color 0.2s ease;
+}
+
+@media (max-width: 575.98px) {
+  h1 {
+    font-size: 1.85rem;
+  }
+
+  .card-body {
+    padding: 1.25rem !important;
+  }
+}

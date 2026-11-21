@@ -1,0 +1,107 @@
+
+<div class="app-shell">
+
+  <!-- NAVEGACION -->
+  <header class="site-header">
+    <div class="container nav-container">
+
+      <a routerLink="/" class="brand-link">
+        <span class="brand-icon">
+          <i class="bi bi-chat-square-dots-fill" aria-hidden="true"></i>
+        </span>
+
+        <span class="brand-text">
+          <strong>NEXO</strong>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Navegación principal">
+
+        <a routerLink="/" class="site-nav-link">
+          <i class="bi bi-house-door" aria-hidden="true"></i>
+          Inicio
+        </a>
+
+        <a routerLink="/temas" class="site-nav-link">
+          <i class="bi bi-grid" aria-hidden="true"></i>
+          Temas
+        </a>
+
+        @if (auth.usuarioActual(); as usuario) {
+
+          <a routerLink="/crear-tema" class="site-nav-link">
+            <i class="bi bi-pencil-square" aria-hidden="true"></i>
+            Publicar
+          </a>
+
+          <a routerLink="/perfil" class="site-nav-link">
+            <i class="bi bi-person-circle" aria-hidden="true"></i>
+            Mi perfil
+          </a>
+
+          @if (usuario.rol === 'ADMIN') {
+
+            <a routerLink="/admin" class="site-nav-link">
+              <i class="bi bi-shield-check" aria-hidden="true"></i>
+              Administración
+            </a>
+
+          }
+
+          <button
+            type="button"
+            class="btn btn-outline-danger btn-sm logout-btn"
+            (click)="cerrarSesion()">
+
+            <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>
+            Salir
+
+          </button>
+
+        } @else {
+
+          <a routerLink="/login" class="site-nav-link">
+            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+            Ingresar
+          </a>
+
+          <a routerLink="/registro" class="btn btn-primary btn-sm register-btn">
+            <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
+            Crear cuenta
+          </a>
+
+        }
+
+      </nav>
+
+    </div>
+  </header>
+
+  <!-- CONTENIDO -->
+  <main class="main-content">
+    <router-outlet />
+  </main>
+
+  <!-- PIE DE PAGINA -->
+  <footer class="site-footer">
+    <div class="container footer-container">
+
+      <div>
+        <strong class="footer-brand">
+          <i class="bi bi-chat-square-dots-fill me-2" aria-hidden="true"></i>
+          NEXO
+        </strong>
+        <p class="mb-0 mt-1">
+          Un espacio para compartir, aprender y conectar.
+        </p>
+      </div>
+
+      <div class="footer-right">
+        <span>Proyecto Desarrollo Full Stack III</span>
+        <span>DSY2205 · 2026</span>
+      </div>
+
+    </div>
+  </footer>
+
+</div>

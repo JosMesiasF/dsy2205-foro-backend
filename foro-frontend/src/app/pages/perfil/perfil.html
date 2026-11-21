@@ -1,0 +1,47 @@
+
+<div class="container py-5">
+  <div class="card border-0 shadow-sm mx-auto" style="max-width: 650px;">
+    <div class="card-body p-4 p-md-5">
+      <h2 class="fw-bold">Mi perfil</h2>
+      <p class="text-secondary mb-4">
+        Consulta y modifica tu información personal.
+      </p>
+
+      @if (auth.usuarioActual(); as usuario) {
+        <div class="mb-4">
+          <span class="badge text-bg-primary">{{ usuario.rol }}</span>
+          <span class="text-secondary ms-2">Usuario #{{ usuario.id }}</span>
+        </div>
+      }
+
+      @if (error) {
+        <div class="alert alert-danger">{{ error }}</div>
+      }
+
+      @if (exito) {
+        <div class="alert alert-success">{{ exito }}</div>
+      }
+
+      <form #form="ngForm" (ngSubmit)="guardar()">
+        <div class="mb-3">
+          <label for="nombre" class="form-label">Nombre completo</label>
+          <input id="nombre" name="nombre" class="form-control"
+                 [(ngModel)]="nombre"
+                 required minlength="3" maxlength="100">
+        </div>
+
+        <div class="mb-4">
+          <label for="correo" class="form-label">Correo electrónico</label>
+          <input id="correo" type="email" name="correo"
+                 class="form-control"
+                 [(ngModel)]="correo" required email>
+        </div>
+
+        <button class="btn btn-primary"
+                [disabled]="form.invalid">
+          Guardar cambios
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

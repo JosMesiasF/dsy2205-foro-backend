@@ -1,0 +1,74 @@
+
+<div class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="fw-bold mb-1">Temas del foro</h1>
+      <p class="text-secondary mb-0">
+        Explora publicaciones y participa en conversaciones.
+      </p>
+    </div>
+
+    <a routerLink="/crear-tema" class="btn btn-primary">
+      + Nueva publicación
+    </a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-md-7">
+      <input
+        type="search"
+        class="form-control"
+        placeholder="Buscar publicaciones..."
+        [(ngModel)]="busqueda"
+        aria-label="Buscar publicaciones">
+    </div>
+
+    <div class="col-12 col-md-5">
+      <select class="form-select" [(ngModel)]="categoriaId" aria-label="Filtrar categoría">
+        <option [ngValue]="0">Todas las categorías</option>
+
+        @for (categoria of foro.categorias; track categoria.id) {
+          <option [ngValue]="categoria.id">
+            {{ categoria.nombre }}
+          </option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @for (tema of temasFiltrados; track tema.id) {
+    <article class="card border-0 shadow-sm mb-3">
+      <div class="card-body p-4">
+
+        <span class="badge text-bg-primary mb-2">
+          {{ foro.nombreCategoria(tema.categoriaId) }}
+        </span>
+
+        <h4 class="fw-bold mb-2">
+          <a [routerLink]="['/temas', tema.id]"
+             class="text-decoration-none text-dark">
+            {{ tema.titulo }}
+          </a>
+        </h4>
+
+        <p class="text-secondary mb-3">
+          {{ tema.contenido }}
+        </p>
+
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+          <small class="text-secondary">
+            Por {{ tema.autor }} · {{ tema.fecha }}
+          </small>
+
+          <a [routerLink]="['/temas', tema.id]" class="text-decoration-none">
+            Ver publicación y comentarios
+          </a>
+        </div>
+      </div>
+    </article>
+  } @empty {
+    <div class="alert alert-info">
+      No se encontraron publicaciones con estos filtros.
+    </div>
+  }
+</div>

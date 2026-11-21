@@ -1,0 +1,164 @@
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-header {
+  background: #ffffff;
+  border-bottom: 1px solid #e8edf5;
+  position: relative;
+  z-index: 10;
+}
+
+.nav-container {
+  min-height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.brand-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  font-size: 23px;
+  box-shadow: 0 5px 15px rgba(37, 99, 235, 0.22);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.brand-text strong {
+  font-size: 24px;
+  letter-spacing: -1px;
+  color: #172544;
+}
+
+.brand-text small {
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.site-nav-link {
+  color: #4b5b73;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 12px;
+  border-radius: 10px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-nav-link:hover {
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.site-nav-link .bi {
+  margin-right: 5px;
+  font-size: 16px;
+}
+
+.register-btn,
+.logout-btn {
+  white-space: nowrap;
+}
+
+.main-content {
+  flex: 1;
+}
+
+.site-footer {
+  background: #ffffff;
+  border-top: 1px solid #e8edf5;
+  padding: 28px 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.footer-container {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: center;
+}
+
+.footer-brand {
+  color: #172544;
+  font-size: 17px;
+  letter-spacing: -0.5px;
+}
+
+.footer-right {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  gap: 5px;
+}
+
+@media (max-width: 991.98px) {
+  .nav-container {
+    padding-top: 15px;
+    padding-bottom: 15px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .site-nav {
+    justify-content: flex-start;
+    width: 100%;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .site-nav {
+    gap: 4px;
+  }
+
+  .site-nav-link {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .site-nav-link .bi {
+    font-size: 14px;
+  }
+
+  .footer-container {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .footer-right {
+    text-align: left;
+  }
+}

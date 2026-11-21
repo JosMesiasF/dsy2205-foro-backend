@@ -1,0 +1,107 @@
+<!-- PRESENTACION PRINCIPAL -->
+<section class="hero-section">
+
+  <div class="container">
+    <div class="row align-items-center g-5">
+
+      <div class="col-12 col-lg-7">
+
+        <h1 class="hero-title">
+          Bienvenido a
+          <span>NEXO</span>
+        </h1>
+
+        <div class="hero-actions">
+          <a routerLink="/temas" class="btn btn-primary">
+            <i class="bi bi-compass me-2" aria-hidden="true"></i>
+            Explorar temas
+          </a>
+
+          <a routerLink="/registro" class="btn btn-outline-primary">
+            <i class="bi bi-person-plus me-2" aria-hidden="true"></i>
+            Únete a NEXO
+          </a>
+        </div>
+
+        <div class="hero-highlights">
+          <span>
+            <i class="bi bi-grid-3x3-gap me-2" aria-hidden="true"></i>
+            5 categorías
+          </span>
+
+          <span>
+            <i class="bi bi-chat-dots me-2" aria-hidden="true"></i>
+            Conversaciones abiertas
+          </span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- CATEGORIAS -->
+<section class="categories-section">
+
+  <div class="container">
+
+    <div class="section-heading">
+
+      <div>
+        <span class="section-eyebrow">
+          DESCUBRE TU ESPACIO
+        </span>
+
+        <h2 class="fw-bold mt-2">
+          Explora nuestras categorías
+        </h2>
+
+        <p class="text-secondary mb-0">
+          Encuentra el lugar perfecto para compartir tus intereses.
+        </p>
+      </div>
+
+      <a routerLink="/temas" class="view-all">
+        Ver todas las publicaciones
+        <i class="bi bi-arrow-up-right ms-1" aria-hidden="true"></i>
+      </a>
+
+    </div>
+
+    <div class="row g-4">
+
+      @for (categoria of categorias; track categoria.id) {
+
+      <div class="col-12 col-md-6 col-lg-4">
+
+        <a routerLink="/temas" [queryParams]="{ categoriaId: categoria.id }" class="category-card">
+
+          <span class="category-icon" [class.blue]="categoria.color === 'blue'"
+            [class.purple]="categoria.color === 'purple'" [class.green]="categoria.color === 'green'"
+            [class.orange]="categoria.color === 'orange'" [class.pink]="categoria.color === 'pink'">
+
+            <i [class]="categoria.icono" aria-hidden="true"></i>
+
+          </span>
+
+          <h3>{{ categoria.nombre }}</h3>
+
+          <p>{{ categoria.descripcion }}</p>
+
+          <div class="category-footer">
+            <span>Explorar categoría</span>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </div>
+
+        </a>
+
+      </div>
+
+      }
+
+    </div>
+
+  </div>
+
+</section>

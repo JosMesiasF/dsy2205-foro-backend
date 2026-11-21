@@ -1,0 +1,79 @@
+
+<div class="container py-5">
+  <div class="card shadow-sm border-0 mx-auto" style="max-width: 520px;">
+    <div class="card-body p-4 p-md-5">
+
+      <h2 class="fw-bold">Crear cuenta</h2>
+      <p class="text-secondary mb-4">Únete a nuestra comunidad.</p>
+
+      @if (error) {
+        <div class="alert alert-danger" role="alert">
+          {{ error }}
+        </div>
+      }
+
+      <form #form="ngForm" (ngSubmit)="registrar()">
+
+        <div class="mb-3">
+          <label for="nombre" class="form-label">Nombre</label>
+          <input id="nombre"
+                 class="form-control"
+                 name="nombre"
+                 [(ngModel)]="nombre"
+                 required minlength="3" maxlength="100">
+        </div>
+
+        <div class="mb-3">
+          <label for="correo" class="form-label">Correo</label>
+          <input id="correo"
+                 type="email"
+                 class="form-control"
+                 name="correo"
+                 [(ngModel)]="correo"
+                 required email>
+        </div>
+
+        <div class="mb-3">
+          <label for="clave" class="form-label">Contraseña</label>
+          <input id="clave"
+                 type="password"
+                 class="form-control"
+                 name="clave"
+                 [(ngModel)]="clave"
+                 [pattern]="patronClave"
+                 required minlength="8" maxlength="20">
+
+          <div class="form-text">
+            Debe contener entre 8 y 20 caracteres, mayúscula,
+            minúscula, número y carácter especial.
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="confirmar" class="form-label">
+            Confirmar contraseña
+          </label>
+          <input id="confirmar"
+                 type="password"
+                 class="form-control"
+                 name="confirmarClave"
+                 [(ngModel)]="confirmarClave"
+                 required>
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary w-100"
+                [disabled]="form.invalid">
+          Crear cuenta
+        </button>
+
+      </form>
+
+      <p class="text-center mt-4 mb-0">
+        ¿Ya tienes cuenta?
+        <a routerLink="/login">Inicia sesión</a>
+      </p>
+
+    </div>
+  </div>
+</div>

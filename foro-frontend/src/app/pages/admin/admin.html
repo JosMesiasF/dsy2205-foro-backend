@@ -1,0 +1,119 @@
+
+<div class="container py-5">
+
+  <h1 class="fw-bold mb-2">Panel de administración</h1>
+  <p class="text-secondary mb-4">
+    Gestión de usuarios y moderación de contenidos.
+  </p>
+
+  <div class="row g-3 mb-5">
+    <div class="col-12 col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <div class="text-secondary">Usuarios</div>
+          <div class="fs-2 fw-bold">{{ usuarios.length }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <div class="text-secondary">Publicaciones</div>
+          <div class="fs-2 fw-bold">{{ foro.temas().length }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <div class="text-secondary">Comentarios</div>
+          <div class="fs-2 fw-bold">{{ foro.comentarios().length }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="fw-bold mb-3">Usuarios registrados</h3>
+  <div class="table-responsive mb-5">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Correo</th>
+          <th>Rol</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (usuario of usuarios; track usuario.id) {
+          <tr>
+            <td>{{ usuario.nombre }}</td>
+            <td>{{ usuario.correo }}</td>
+            <td>
+              <span class="badge"
+                    [class.text-bg-primary]="usuario.rol === 'ADMIN'"
+                    [class.text-bg-secondary]="usuario.rol === 'USER'">
+                {{ usuario.rol }}
+              </span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="fw-bold mb-3">Moderación de publicaciones</h3>
+  <div class="table-responsive mb-5">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Título</th>
+          <th>Autor</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (tema of foro.temas(); track tema.id) {
+          <tr>
+            <td>{{ tema.titulo }}</td>
+            <td>{{ tema.autor }}</td>
+            <td>
+              <button class="btn btn-outline-danger btn-sm"
+                      (click)="eliminarTema(tema.id)">
+                Eliminar
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="fw-bold mb-3">Moderación de comentarios</h3>
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Comentario</th>
+          <th>Autor</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (comentario of foro.comentarios(); track comentario.id) {
+          <tr>
+            <td>{{ comentario.contenido }}</td>
+            <td>{{ comentario.autor }}</td>
+            <td>
+              <button class="btn btn-outline-danger btn-sm"
+                      (click)="eliminarComentario(comentario.id)">
+                Eliminar
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

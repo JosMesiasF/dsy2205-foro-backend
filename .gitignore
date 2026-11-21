@@ -24,3 +24,13 @@ Thumbs.db
 # Archivos de respaldo
 *.bak
 *.old
+**/node_modules/
+**/dist/
+**/.angular/
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.jks
