@@ -11,22 +11,34 @@ import { Auth } from '../../services/auth';
   styleUrl: './login.css'
 })
 export class Login {
-
-  private auth = inject(Auth);
-  private router = inject(Router);
+  private readonly auth = inject(Auth);
+  private readonly router = inject(Router);
 
   correo = '';
   clave = '';
   error = '';
+  cargando = false;
 
-  ingresar(): void {
+  async ingresar(): Promise<void> {
+    if (this.cargando) return;
+
     this.error = '';
+    this.cargando = true;
 
-    if (!this.auth.iniciarSesion(this.correo, this.clave)) {
-      this.error = 'Correo o contraseña incorrectos.';
-      return;
+    try {
+      const correcto = await this.auth.iniciarSesion(
+        this.correo,
+        this.clave
+      );
+
+      if (!correcto) {
+        this.error = 'Correo o contraseña incorrectos, o servicio no disponible.';
+        return;
+      }
+
+      await this.router.navigateByUrl('/');
+    } finally {
+      this.cargando = false;
     }
-
-    this.router.navigateByUrl('/');
   }
 }

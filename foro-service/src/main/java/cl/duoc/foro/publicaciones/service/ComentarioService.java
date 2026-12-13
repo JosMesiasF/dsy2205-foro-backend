@@ -17,140 +17,139 @@ import java.util.Optional;
 @Service
 public class ComentarioService {
 
-    private final ComentarioRepository comentarioRepository;
-    private final TemaRepository temaRepository;
-    private final UsuarioAutenticacionService autenticacionService;
+        private final ComentarioRepository comentarioRepository;
+        private final TemaRepository temaRepository;
+        private final UsuarioAutenticacionService autenticacionService;
 
-    public ComentarioService(
-            ComentarioRepository comentarioRepository,
-            TemaRepository temaRepository,
-            UsuarioAutenticacionService autenticacionService) {
+        public ComentarioService(
+                        ComentarioRepository comentarioRepository,
+                        TemaRepository temaRepository,
+                        UsuarioAutenticacionService autenticacionService) {
 
-        this.comentarioRepository = comentarioRepository;
-        this.temaRepository = temaRepository;
-        this.autenticacionService = autenticacionService;
-    }
-
-    // GET: Listar todos los comentarios o filtrar por tema
-    public List<Comentario> listarComentarios(Long temaId) {
-
-        if (temaId != null) {
-            return comentarioRepository.findByTemaId(temaId);
+                this.comentarioRepository = comentarioRepository;
+                this.temaRepository = temaRepository;
+                this.autenticacionService = autenticacionService;
         }
 
-        return comentarioRepository.findAll();
-    }
+        // GET: Listar todos los comentarios o filtrar por tema
+        public List<Comentario> listarComentarios(Long temaId) {
 
-    // GET: Buscar comentario por ID
-    public Optional<Comentario> buscarPorId(Long id) {
-        return comentarioRepository.findById(id);
-    }
+                if (temaId != null) {
+                        return comentarioRepository.findByTemaId(temaId);
+                }
 
-    // POST: Crear comentario
-    public Comentario crearComentario(
-            CrearComentarioRequest datos,
-            String authorization) {
-
-        // Identificar usuario autenticado
-        Long usuarioId =
-                autenticacionService.obtenerUsuarioId(authorization);
-
-        // Validar datos recibidos
-        if (datos == null
-                || datos.contenido() == null
-                || datos.contenido().isBlank()
-                || datos.contenido().trim().length() > 2000) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Contenido del comentario no valido");
+                return comentarioRepository.findAll();
         }
 
-        // Validar que exista el tema
-        if (datos.temaId() == null
-                || !temaRepository.existsById(datos.temaId())) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "El tema indicado no existe");
+        // GET: Buscar comentario por ID
+        public Optional<Comentario> buscarPorId(Long id) {
+                return comentarioRepository.findById(id);
         }
 
-        // Crear comentario
-        Comentario comentario = new Comentario();
-        comentario.setContenido(datos.contenido().trim());
-        comentario.setTemaId(datos.temaId());
-        comentario.setUsuarioId(usuarioId);
+        // POST: Crear comentario
+        public Comentario crearComentario(
+                        CrearComentarioRequest datos,
+                        String authorization) {
 
-        // Guardar en Oracle
-        return comentarioRepository.save(comentario);
-    }
+                // Identificar usuario autenticado
+                Long usuarioId = autenticacionService.obtenerUsuarioId(authorization);
 
-    
-    // PUT: Actualizar un comentario
-    public Comentario actualizarComentario(
-            Long id,
-            ActualizarComentarioRequest datos,
-            String authorization) {
+                // Validar datos recibidos
+                if (datos == null
+                                || datos.contenido() == null
+                                || datos.contenido().isBlank()
+                                || datos.contenido().trim().length() > 2000) {
 
-        // Identificar al usuario autenticado
-        Long usuarioId =
-                autenticacionService.obtenerUsuarioId(authorization);
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Contenido del comentario no valido");
+                }
 
-        // Buscar el comentario
-        Comentario comentario = comentarioRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Comentario no encontrado"));
+                // Validar que exista el tema
+                if (datos.temaId() == null
+                                || !temaRepository.existsById(datos.temaId())) {
 
-        // Verificar que el usuario sea el autor
-        if (!comentario.getUsuarioId().equals(usuarioId)) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "No puedes modificar comentarios de otro usuario");
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "El tema indicado no existe");
+                }
+
+                // Crear comentario
+                Comentario comentario = new Comentario();
+                comentario.setContenido(datos.contenido().trim());
+                comentario.setTemaId(datos.temaId());
+                comentario.setUsuarioId(usuarioId);
+
+                // Guardar en Oracle
+                return comentarioRepository.save(comentario);
         }
 
-        // Validar el contenido
-        if (datos == null
-                || datos.contenido() == null
-                || datos.contenido().isBlank()
-                || datos.contenido().trim().length() > 2000) {
+        // PUT: Actualizar un comentario
+        public Comentario actualizarComentario(
+                        Long id,
+                        ActualizarComentarioRequest datos,
+                        String authorization) {
 
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Contenido no valido");
+                // Identificar al usuario autenticado
+                Long usuarioId = autenticacionService.obtenerUsuarioId(authorization);
+
+                // Buscar el comentario
+                Comentario comentario = comentarioRepository.findById(id)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Comentario no encontrado"));
+
+                // Verificar que el usuario sea el autor
+                if (!comentario.getUsuarioId().equals(usuarioId)) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.FORBIDDEN,
+                                        "No puedes modificar comentarios de otro usuario");
+                }
+
+                // Validar el contenido
+                if (datos == null
+                                || datos.contenido() == null
+                                || datos.contenido().isBlank()
+                                || datos.contenido().trim().length() > 2000) {
+
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Contenido no valido");
+                }
+
+                // Actualizar comentario
+                comentario.setContenido(datos.contenido().trim());
+
+                return comentarioRepository.save(comentario);
         }
 
-        // Actualizar comentario
-        comentario.setContenido(datos.contenido().trim());
+        // DELETE: Eliminar comentario por ID
 
-        return comentarioRepository.save(comentario);
-    }
+        // DELETE: Eliminar comentario propio o moderar como ADMIN
+        public void eliminarComentario(
+                        Long id,
+                        String authorization) {
 
-    
-    // DELETE: Eliminar comentario por ID
-    public void eliminarComentario(
-            Long id,
-            String authorization) {
+                var usuario = autenticacionService
+                                .obtenerUsuarioAutenticado(authorization);
 
-        // Identificar usuario autenticado
-        Long usuarioId =
-                autenticacionService.obtenerUsuarioId(authorization);
+                Comentario comentario = comentarioRepository.findById(id)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Comentario no encontrado"));
 
-        // Buscar comentario
-        Comentario comentario = comentarioRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Comentario no encontrado"));
+                boolean esAutor = comentario.getUsuarioId()
+                                .equals(usuario.id());
 
-        // Validar que sea el autor
-        if (!comentario.getUsuarioId().equals(usuarioId)) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "No puedes eliminar comentarios de otro usuario");
+                boolean esAdministrador = "ADMIN".equalsIgnoreCase(usuario.rol());
+
+                if (!esAutor && !esAdministrador) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.FORBIDDEN,
+                                        "No tienes permiso para eliminar este comentario");
+                }
+
+                comentarioRepository.delete(comentario);
         }
-
-        // Eliminar comentario de Oracle
-        comentarioRepository.delete(comentario);
-    }
 
 }

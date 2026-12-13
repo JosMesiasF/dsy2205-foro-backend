@@ -75,7 +75,7 @@
 
             </div>
 
-            } @else if (puedeEliminar(publicacion.autorId)) {
+            } @else if (puedeModificarTema(publicacion.autorId)) {
 
             <button type="button" class="btn btn-outline-primary btn-sm me-2" (click)="iniciarEdicionTema()">
                 Editar publicación
@@ -84,7 +84,7 @@
             }
 
             <!-- ELIMINAR PUBLICACION -->
-            @if (puedeEliminar(publicacion.autorId) && !editandoTema) {
+            @if (puedeModificarTema(publicacion.autorId) && !editandoTema) {
 
             <button type="button" class="btn btn-outline-danger btn-sm" (click)="eliminarTema()">
                 Eliminar publicación

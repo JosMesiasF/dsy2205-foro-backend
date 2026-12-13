@@ -34,3 +34,7 @@ Thumbs.db
 *.key
 *.p12
 *.jks
+
+# Archivos generados por SonarQube
+**/.scannerwork/
+**/coverage/

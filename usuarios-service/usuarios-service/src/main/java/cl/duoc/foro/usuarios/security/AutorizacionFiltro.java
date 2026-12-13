@@ -48,7 +48,29 @@ public class AutorizacionFiltro extends OncePerRequestFilter {
         // Permitir registro e inicio de sesion
         if ("POST".equals(metodo)
                 && (ruta.equals("/api/usuarios")
-                || ruta.equals("/api/usuarios/login"))) {
+                        || ruta.equals("/api/usuarios/login"))) {
+
+            chain.doFilter(request, response);
+            return;
+        }
+
+        // Permitir el endpoint de sesiones.
+        // SesionController valida las credenciales en POST,
+        // comprueba la sesion en GET y la cierra en DELETE.
+        if (ruta.equals("/api/usuarios/sesion")
+                && ("POST".equals(metodo)
+                        || "GET".equals(metodo)
+                        || "DELETE".equals(metodo))) {
+
+            chain.doFilter(request, response);
+            return;
+        }
+
+        // Permitir recuperar la contrasena sin iniciar sesion.
+        // Solo estas dos rutas POST son publicas.
+        if ("POST".equals(metodo)
+                && (ruta.equals("/api/usuarios/recuperacion/solicitar")
+                        || ruta.equals("/api/usuarios/recuperacion/restablecer"))) {
 
             chain.doFilter(request, response);
             return;
@@ -81,8 +103,7 @@ public class AutorizacionFiltro extends OncePerRequestFilter {
 
             String contrasena = credenciales.substring(separador + 1);
 
-            Optional<Usuario> resultado =
-                    usuarioRepository.findByCorreo(correo);
+            Optional<Usuario> resultado = usuarioRepository.findByCorreo(correo);
 
             if (resultado.isEmpty()
                     || !PasswordUtil.verificarContrasena(
@@ -104,7 +125,7 @@ public class AutorizacionFiltro extends OncePerRequestFilter {
             // Usuario normal: solo su propio perfil
             if ("USER".equals(usuario.getRol())
                     && ("GET".equals(metodo)
-                    || "PUT".equals(metodo))
+                            || "PUT".equals(metodo))
                     && ruta.matches("/api/usuarios/[0-9]+")) {
 
                 Long idSolicitado = Long.valueOf(
