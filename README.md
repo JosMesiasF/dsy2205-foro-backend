@@ -1,221 +1,245 @@
+# NEXO — Sistema de Foros en Línea
 
-# Sistema de Foros en Línea
+## Desarrollo Full Stack III — DSY2205
+### Evaluación Sumativa Final — Semana 8
 
-## Desarrollo Full Stack III - DSY2205
-### Evaluación Sumativa - Semana 2
+**NEXO** es una aplicación web Full Stack para participar en foros temáticos. Integra un frontend desarrollado con Angular, microservicios REST construidos con Spring Boot y persistencia en Oracle Database.
 
-Proyecto backend desarrollado mediante una arquitectura de
-microservicios REST con Spring Boot y Oracle Database.
+El proyecto corresponde a la evolución de las entregas anteriores del curso e incorpora comunicación entre frontend y backend, autenticación, recuperación de contraseña, gestión de publicaciones, comentarios, moderación y pruebas unitarias.
 
-## 1. Descripción
+## 1. Funcionalidades principales
 
-El Sistema de Foros en Línea permite gestionar usuarios,
-publicaciones y comentarios, organizados en distintas
-categorías.
+- Registro e inicio de sesión de usuarios.
+- Recuperación y cambio de contraseña mediante un código de recuperación.
+- Roles `USER` y `ADMIN` con permisos diferenciados.
+- Consulta y actualización de información del usuario.
+- Consulta de categorías y búsqueda de temas.
+- Creación, visualización, edición y eliminación de temas y comentarios según permisos.
+- Moderación administrativa de publicaciones y comentarios.
+- Formularios con validaciones y mensajes para el usuario.
+- Interfaz responsive, adaptable a distintos tamaños de pantalla.
+- Consumo de APIs REST desde Angular.
 
-El sistema contempla dos roles de usuario: ADMIN y USER.
+Las cinco categorías iniciales son **Tecnología, Videojuegos, Educación, Entretenimiento y General**.
 
 ## 2. Tecnologías utilizadas
 
-- Java 21
-- Spring Boot
-- Spring Web MVC
-- Spring Data JPA
-- Maven
-- Oracle Database
-- Docker Desktop
-- Postman
-- DBeaver
-- Git y GitHub
+**Frontend**
+- Angular 22 y TypeScript.
+- HTML, CSS y Bootstrap 5.
+- Angular Router, formularios y servicios HTTP.
 
-## 3. Arquitectura
+**Backend**
+- Java 21 y Spring Boot.
+- Spring Web MVC, Spring Data JPA y Maven.
+- APIs REST con respuestas JSON.
+- Control de acceso por roles y autenticación HTTP Basic para las operaciones protegidas.
+- Almacenamiento de contraseñas mediante PBKDF2 con salt.
 
-El sistema está dividido en dos microservicios:
+**Datos, pruebas y herramientas**
+- Oracle Database (`FREEPDB1`).
+- Docker Desktop para los entornos de contenedores utilizados durante el desarrollo.
+- Postman y DBeaver.
+- Jasmine, Karma y ChromeHeadless para pruebas del frontend.
+- SonarQube para el análisis de calidad y cobertura.
+- Git, GitHub y Visual Studio Code.
+
+## 3. Arquitectura del proyecto
+
+El frontend Angular se comunica con los servicios del backend mediante APIs REST. Los microservicios se encargan de las operaciones relacionadas con usuarios, foros y moderación.
+
+| Componente | Carpeta | Puerto de aplicación |
+| --- | --- | --- |
+| Frontend Angular | `foro-frontend/` | `4200` al usar `ng serve` sin otra configuración |
+| Usuarios | `usuarios-service/usuarios-service/` | `8081` |
+| Foro | `foro-service/` | `8083` |
+| Moderación | `moderacion-service/` | `8084` |
+| Base de datos Oracle | `database/` (scripts SQL) | `1521` |
+| Arquetipo Spring Boot | `arquetipo-springboot/` | No aplica |
+
+**Nota sobre Docker:** en el entorno de contenedores usado en el proyecto, los puertos publicados fueron Angular `8090`, usuarios `8085`, foro `8086` y moderación `8087`. Estos números corresponden al acceso desde el equipo anfitrión y no sustituyen los puertos internos de los servicios.
 
 ### usuarios-service
 
-Puerto: 8081
-
-Funcionalidades:
-- Registro de usuarios.
-- Inicio de sesión.
-- Consulta de usuarios.
-- Actualización de usuarios.
-- Eliminación de usuarios.
-- Control de acceso según rol.
+Administra el registro, inicio de sesión, consulta, actualización y eliminación de usuarios. También gestiona la recuperación de contraseña y el control de acceso según los roles `ADMIN` y `USER`.
 
 ### foro-service
 
-Puerto: 8083
+Gestiona categorías, temas y comentarios. Permite consultar, buscar, publicar, editar y eliminar contenido, aplicando las validaciones y los permisos correspondientes. Para las operaciones autenticadas comprueba la identidad de los autores.
 
-Funcionalidades:
-- Consulta de categorías.
-- Publicación de temas.
-- Búsqueda y consulta de temas.
-- Actualización y eliminación de temas.
-- Registro y consulta de comentarios.
-- Actualización y eliminación de comentarios.
+### moderacion-service
 
-El microservicio foro-service se comunica con
-usuarios-service para validar la identidad de los autores.
+Concentra las operaciones de moderación del foro para el rol administrador, comunicándose con los servicios de usuarios y foro. Permite aplicar acciones administrativas sobre contenidos que incumplan las normas de participación.
 
-## 4. Base de datos
+### foro-frontend
 
-Motor: Oracle Database
+Implementa la interfaz de NEXO, los formularios, las vistas de navegación y la comunicación HTTP con los microservicios. Incluye los flujos de autenticación, recuperación de contraseña, consulta de temas, participación y moderación según el rol.
 
-Servicio: FREEPDB1
+## 4. Base de datos Oracle
 
-Usuario de aplicación: FORO_APP
+La configuración original de desarrollo utiliza:
 
-Tablas principales:
-- USUARIOS
-- CATEGORIAS
-- TEMAS
-- COMENTARIOS
+- Motor: Oracle Database.
+- Servicio: `FREEPDB1`.
+- Usuario/esquema: `FORO_APP`.
+- Conexión local: `localhost:1521`.
 
-El archivo database/DSY2205_01_estructura_bd.sql
-contiene la estructura de las tablas y las cinco
-categorías iniciales.
+**Tablas principales del esquema base:** `USUARIOS`, `CATEGORIAS`, `TEMAS` y `COMENTARIOS`.
 
-El script debe ejecutarse una vez sobre un esquema
-FORO_APP previamente creado y con los permisos necesarios.
+**Scripts incluidos:**
 
+- `database/DSY2205_01_estructura_bd.sql`: crea las tablas principales e inserta cinco categorías.
+- `database/DSY2205_02_datos_prueba.sql`: incorpora usuarios, temas y comentarios de demostración.
 
-### Instalación de la base de datos
+Para una instalación nueva, crear primero el esquema `FORO_APP` con sus permisos, conectarse desde DBeaver y ejecutar los scripts en el orden indicado. Si existen scripts de evolución del esquema para funcionalidades posteriores, aplicarlos también antes de probarlas.
 
-Para preparar la base Oracle desde cero:
+**Importante:** no volver a ejecutar el script de creación sobre una base que ya contiene esas tablas. Los scripts iniciales corresponden a la estructura base del proyecto; antes de reconstruir desde cero la versión final debe verificarse que estén incluidos los cambios de base de datos exigidos por las funcionalidades nuevas.
 
-1. Crear el usuario/esquema FORO_APP con los permisos necesarios.
-2. Conectarse a Oracle utilizando FORO_APP.
-3. Ejecutar database/DSY2205_01_estructura_bd.sql
-   para crear las cuatro tablas y las cinco categorías.
-4. Ejecutar database/DSY2205_02_datos_prueba.sql
-   para insertar tres usuarios, tres temas y tres comentarios.
-5. Configurar la variable de entorno FORO_DB_PASSWORD
-   antes de iniciar cada microservicio.
+## 5. Requisitos previos
 
-IMPORTANTE:
-Los scripts 01 y 02 están destinados a una instalación nueva.
-No se debe volver a ejecutar el script 01 sobre una base
-que ya contiene las tablas.
+- JDK 21.
+- Node.js y npm compatibles con la versión de Angular del proyecto.
+- Oracle Database disponible y esquema `FORO_APP` preparado.
+- Google Chrome para ejecutar las pruebas configuradas con Karma y ChromeHeadless.
+- Maven Wrapper incluido en los microservicios o Maven instalado.
 
+Los microservicios que se conectan a Oracle toman la contraseña desde la variable de entorno `FORO_DB_PASSWORD`. No se debe publicar la contraseña ni incorporarla a Git.
 
-## 5. Configuración
+## 6. Ejecución en Windows (desarrollo local)
 
-Requisitos:
-- JDK compatible con Java 21.
-- Oracle Database disponible en localhost:1521.
-- Esquema FORO_APP creado.
-- Contraseña de Oracle configurada como variable de entorno.
+Abrir terminales independientes en la carpeta raíz del repositorio. En las sesiones que ejecutarán usuarios y foro, configurar previamente la variable de entorno:
 
-Los microservicios utilizan la variable:
+```powershell
+$env:FORO_DB_PASSWORD = '<contraseña-local-de-Oracle>'
+```
 
-FORO_DB_PASSWORD
+**Terminal 1 — Usuarios**
 
-No se almacenan contraseñas de conexión en el repositorio.
-
-## 6. Ejecución
-
-Abrir dos terminales independientes.
-
-### Terminal 1 - Usuarios
-
-Ubicarse en:
-
-usuarios-service/usuarios-service
-
-Configurar FORO_DB_PASSWORD y ejecutar:
-
+```powershell
+cd usuarios-service/usuarios-service
 .\mvnw.cmd spring-boot:run
+```
 
-Disponible en:
+Servicio: `http://localhost:8081`.
 
-http://localhost:8081
+**Terminal 2 — Foro**
 
-### Terminal 2 - Foro
-
-Ubicarse en:
-
-foro-service
-
-Configurar FORO_DB_PASSWORD y ejecutar:
-
+```powershell
+cd foro-service
 .\mvnw.cmd spring-boot:run
+```
 
-Disponible en:
+Servicio: `http://localhost:8083`.
 
-http://localhost:8083
+**Terminal 3 — Moderación**
 
-Ambos microservicios deben estar activos para
-realizar publicaciones y comentarios autenticados.
+El servicio de moderación se ejecuta por defecto en el puerto `8084`. Su configuración usa variables para localizar los otros dos servicios. Al ejecutarlos directamente en Windows con los puertos `8081` y `8083`, configurar:
 
-## 7. Endpoints REST
+```powershell
+cd moderacion-service
+$env:USUARIOS_SERVICE_URL = 'http://localhost:8081'
+$env:FORO_SERVICE_URL = 'http://localhost:8083'
+.\mvnw.cmd spring-boot:run
+```
 
-### Usuarios - puerto 8081
+Servicio: `http://localhost:8084`.
 
-GET    /api/usuarios
-GET    /api/usuarios/{id}
-POST   /api/usuarios
-PUT    /api/usuarios/{id}
-DELETE /api/usuarios/{id}
-POST   /api/usuarios/login
+**Terminal 4 — Frontend Angular**
 
-### Categorías - puerto 8083
+```powershell
+cd foro-frontend
+npm install
+npm start
+```
 
-GET    /api/categorias
-GET    /api/categorias/{id}
+Por defecto, Angular CLI utiliza `http://localhost:4200`. Comprobar que las URLs de las APIs configuradas en el frontend correspondan al entorno que se está utilizando, especialmente al cambiar entre ejecución local y Docker.
 
-### Temas - puerto 8083
+## 7. APIs REST principales
 
-GET    /api/temas
-GET    /api/temas/{id}
-GET    /api/temas?buscar=Java
-GET    /api/temas?categoriaId=1
-POST   /api/temas
-PUT    /api/temas/{id}
-DELETE /api/temas/{id}
+### Usuarios — Puerto 8081
 
-### Comentarios - puerto 8083
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| GET | `/api/usuarios` | Consultar usuarios |
+| GET | `/api/usuarios/{id}` | Consultar usuario |
+| POST | `/api/usuarios` | Registrar usuario |
+| PUT | `/api/usuarios/{id}` | Actualizar usuario |
+| DELETE | `/api/usuarios/{id}` | Eliminar usuario |
+| POST | `/api/usuarios/login` | Iniciar sesión |
 
-GET    /api/comentarios
-GET    /api/comentarios/{id}
-GET    /api/comentarios?temaId=1
-POST   /api/comentarios
-PUT    /api/comentarios/{id}
-DELETE /api/comentarios/{id}
+El servicio de usuarios dispone también de operaciones para solicitar y completar la recuperación de contraseña.
+
+### Foro — Puerto 8083
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| GET | `/api/categorias` | Listar categorías |
+| GET | `/api/categorias/{id}` | Consultar categoría |
+| GET | `/api/temas` | Listar temas |
+| GET | `/api/temas/{id}` | Consultar tema |
+| GET | `/api/temas?buscar=Java` | Buscar temas |
+| GET | `/api/temas?categoriaId=1` | Filtrar por categoría |
+| POST | `/api/temas` | Publicar tema |
+| PUT | `/api/temas/{id}` | Editar tema |
+| DELETE | `/api/temas/{id}` | Eliminar tema |
+| GET | `/api/comentarios` | Listar comentarios |
+| GET | `/api/comentarios/{id}` | Consultar comentario |
+| GET | `/api/comentarios?temaId=1` | Consultar comentarios de un tema |
+| POST | `/api/comentarios` | Crear comentario |
+| PUT | `/api/comentarios/{id}` | Editar comentario |
+| DELETE | `/api/comentarios/{id}` | Eliminar comentario |
+
+Las rutas y los permisos específicos de moderación se implementan en `moderacion-service` y deben consultarse en sus controladores.
 
 ## 8. Autenticación y permisos
 
-El sistema utiliza autenticación HTTP Basic
-para operaciones protegidas.
+El sistema distingue los roles `USER` y `ADMIN`:
 
-Las contraseñas de usuarios se almacenan mediante
-hash PBKDF2 con salt.
+- `USER`: puede utilizar el foro y administrar su propio contenido, según las reglas establecidas.
+- `ADMIN`: dispone de permisos adicionales para moderar publicaciones y comentarios.
 
-Los usuarios normales pueden administrar sus
-propias publicaciones y comentarios.
+Las operaciones protegidas utilizan autenticación HTTP Basic. Las contraseñas se almacenan mediante hash PBKDF2 con salt, no en texto plano. El flujo de recuperación utiliza un código de verificación para establecer una nueva contraseña.
 
-El servicio de usuarios distingue los roles
-ADMIN y USER para controlar el acceso.
+Este sistema es un desarrollo académico orientado a demostración y pruebas; no debe asumirse que cuenta con todas las medidas necesarias para un despliegue público en producción.
 
-La implementación está destinada a una demostración
-académica en un entorno local.
+## 9. Pruebas unitarias y calidad de código
 
-## 9. Pruebas
+Se integraron pruebas automatizadas del frontend con **Jasmine y Karma**, ejecutadas mediante **ChromeHeadless**. La cobertura se genera con `karma-coverage` y se analiza con SonarQube.
 
-Las pruebas funcionales fueron realizadas con Postman.
+**Resultados obtenidos durante la validación final:**
 
-Se comprobaron:
-- Respuestas GET, POST, PUT y DELETE.
-- Registro e inicio de sesión.
-- Búsquedas de publicaciones.
-- Validación de categorías.
-- Autorización por usuario.
-- Respuestas HTTP 200, 201, 204, 400, 401, 403 y 404.
+- **173 pruebas unitarias exitosas.**
+- **Cobertura superior al 80 % exigido**, aproximadamente 86 % en los reportes obtenidos.
+- **SonarQube: Quality Gate Passed.**
 
-La persistencia se verificó mediante consultas SQL
-en DBeaver sobre Oracle Database.
+Para ejecutar las pruebas desde `foro-frontend/`:
 
-## 10. Repositorio
+```powershell
+npm install
+npm test
+```
 
-https://github.com/JosMesiasF/dsy2205-foro-backend
+Para una ejecución automatizada sin modo interactivo se puede utilizar la opción `--watch=false` si está admitida por la configuración del proyecto. El archivo `karma.conf.cjs` define ChromeHeadless y genera los resultados en `coverage/foro-frontend/`, incluidos el reporte HTML y `lcov.info`.
+
+Las pruebas funcionales también incluyeron validaciones en Postman, autorización, navegación, operaciones CRUD y verificación de persistencia en Oracle mediante DBeaver.
+
+## 10. Control de versiones
+
+El proyecto se desarrolla y versiona mediante Git y GitHub. El repositorio incluye el frontend, los tres microservicios, el arquetipo y los scripts de la base de datos.
+
+**Repositorio:** https://github.com/JosMesiasF/dsy2205-foro-backend
+
+## 11. Entrega académica
+
+La entrega final de la Semana 8 contempla:
+
+1. Código fuente de Angular, microservicios Spring Boot, arquetipo y scripts de Oracle en un archivo `.zip` o `.rar`.
+2. Enlace al repositorio Git en el AVA.
+3. Enlace o grabación de presentación con Kaltura, de máximo 10 minutos.
+4. Demostración del funcionamiento y comunicación de frontend/backend, pruebas unitarias y cobertura de SonarQube.
+
+No incluir en el comprimido carpetas generadas como `node_modules/`, `target/`, `dist/`, `.angular/`, `.scannerwork/`, ni archivos locales de credenciales. Conservar los archivos de configuración y scripts necesarios para reconstruir el proyecto.
+
+---
+
+*Proyecto académico: Desarrollo Full Stack III (DSY2205), Duoc UC.*
