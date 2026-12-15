@@ -1,139 +1,107 @@
 # NEXO — Sistema de Foros en Línea
 
-## Desarrollo Full Stack III — DSY2205
-### Evaluación Sumativa Final — Semana 8
+## Desarrollo Full Stack III (DSY2205) — Evaluación Final Transversal, Semana 9
 
-**NEXO** es una aplicación web Full Stack para participar en foros temáticos. Integra un frontend desarrollado con Angular, microservicios REST construidos con Spring Boot y persistencia en Oracle Database.
+**NEXO** es una aplicación web Full Stack para gestionar un foro temático. Integra un frontend Angular, tres microservicios REST con Spring Boot y una base de datos Oracle. Este repositorio corresponde al mismo proyecto desarrollado durante las experiencias anteriores de la asignatura.
 
-El proyecto corresponde a la evolución de las entregas anteriores del curso e incorpora comunicación entre frontend y backend, autenticación, recuperación de contraseña, gestión de publicaciones, comentarios, moderación y pruebas unitarias.
+> **Alcance de la entrega:** el proyecto se desarrolló y demostró en un entorno local con Docker Desktop, conforme a la indicación del docente. Las direcciones `localhost` no representan un despliegue público.
 
-## 1. Funcionalidades principales
+## 1. Funcionalidades
 
-- Registro e inicio de sesión de usuarios.
-- Recuperación y cambio de contraseña mediante un código de recuperación.
-- Roles `USER` y `ADMIN` con permisos diferenciados.
-- Consulta y actualización de información del usuario.
-- Consulta de categorías y búsqueda de temas.
-- Creación, visualización, edición y eliminación de temas y comentarios según permisos.
+- Registro de usuarios, inicio y cierre de sesión; roles `USER` y `ADMIN`.
+- Recuperación de contraseña mediante un código temporal en modo de demostración local.
+- Perfil de usuario y actualización de datos.
+- Consulta de cinco categorías: Tecnología, Videojuegos, Educación, Entretenimiento y General.
+- Búsqueda, creación, edición y eliminación de publicaciones.
+- Creación, edición y eliminación de comentarios.
 - Moderación administrativa de publicaciones y comentarios.
-- Formularios con validaciones y mensajes para el usuario.
-- Interfaz responsive, adaptable a distintos tamaños de pantalla.
-- Consumo de APIs REST desde Angular.
+- Validación de formularios, interfaz responsive y consumo de APIs REST en formato JSON.
 
-Las cinco categorías iniciales son **Tecnología, Videojuegos, Educación, Entretenimiento y General**.
+## 2. Tecnologías
 
-## 2. Tecnologías utilizadas
+| Capa | Tecnologías |
+|---|---|
+| Frontend | Angular 22, TypeScript, HTML, CSS, Bootstrap 5 |
+| Backend | Java 21, Spring Boot 4.1.2, Spring Web MVC, Spring Data JPA, Maven |
+| Datos | Oracle Database, servicio `FREEPDB1`, esquema `FORO_APP` |
+| Pruebas frontend | Jasmine, Karma, ChromeHeadless, cobertura LCOV |
+| Pruebas backend | JUnit, Mockito, JaCoCo |
+| Calidad | SonarQube local |
+| Entorno y control de versiones | Docker Desktop, DBeaver, Postman, Git y GitHub |
 
-**Frontend**
-- Angular 22 y TypeScript.
-- HTML, CSS y Bootstrap 5.
-- Angular Router, formularios y servicios HTTP.
+## 3. Arquitectura y estructura del repositorio
 
-**Backend**
-- Java 21 y Spring Boot.
-- Spring Web MVC, Spring Data JPA y Maven.
-- APIs REST con respuestas JSON.
-- Control de acceso por roles y autenticación HTTP Basic para las operaciones protegidas.
-- Almacenamiento de contraseñas mediante PBKDF2 con salt.
+```text
+arquetipo-springboot/                  Arquetipo Maven del backend
+database/                             Scripts Oracle
+foro-frontend/                        Frontend Angular
+foro-service/                         Categorías, temas y comentarios
+moderacion-service/                   Moderación administrativa
+usuarios-service/usuarios-service/    Usuarios, sesión y recuperación
+README.md
+```
 
-**Datos, pruebas y herramientas**
-- Oracle Database (`FREEPDB1`).
-- Docker Desktop para los entornos de contenedores utilizados durante el desarrollo.
-- Postman y DBeaver.
-- Jasmine, Karma y ChromeHeadless para pruebas del frontend.
-- SonarQube para el análisis de calidad y cobertura.
-- Git, GitHub y Visual Studio Code.
+El frontend consume APIs REST; los microservicios separan responsabilidades en controladores, servicios, modelos/repositorios y DTO, e implementan validaciones y permisos en la capa de negocio.
 
-## 3. Arquitectura del proyecto
+| Componente | Puerto interno habitual | Puerto publicado en el entorno local usado para la demostración |
+|---|---:|---:|
+| Angular | 4200 (con `ng serve`) | **8091** (contenedor `foro-angular-nexo-prueba`) |
+| Usuarios | 8081 | **18086** (`foro-usuarios-nexo-v2`) |
+| Foro | 8083 | **8086** (`foro-api-semana5`) |
+| Moderación | 8084 | **8087** (`foro-moderacion-semana8`) |
+| Oracle | 1521 | 1521 |
 
-El frontend Angular se comunica con los servicios del backend mediante APIs REST. Los microservicios se encargan de las operaciones relacionadas con usuarios, foros y moderación.
-
-| Componente | Carpeta | Puerto de aplicación |
-| --- | --- | --- |
-| Frontend Angular | `foro-frontend/` | `4200` al usar `ng serve` sin otra configuración |
-| Usuarios | `usuarios-service/usuarios-service/` | `8081` |
-| Foro | `foro-service/` | `8083` |
-| Moderación | `moderacion-service/` | `8084` |
-| Base de datos Oracle | `database/` (scripts SQL) | `1521` |
-| Arquetipo Spring Boot | `arquetipo-springboot/` | No aplica |
-
-**Nota sobre Docker:** en el entorno de contenedores usado en el proyecto, los puertos publicados fueron Angular `8090`, usuarios `8085`, foro `8086` y moderación `8087`. Estos números corresponden al acceso desde el equipo anfitrión y no sustituyen los puertos internos de los servicios.
-
-### usuarios-service
-
-Administra el registro, inicio de sesión, consulta, actualización y eliminación de usuarios. También gestiona la recuperación de contraseña y el control de acceso según los roles `ADMIN` y `USER`.
-
-### foro-service
-
-Gestiona categorías, temas y comentarios. Permite consultar, buscar, publicar, editar y eliminar contenido, aplicando las validaciones y los permisos correspondientes. Para las operaciones autenticadas comprueba la identidad de los autores.
-
-### moderacion-service
-
-Concentra las operaciones de moderación del foro para el rol administrador, comunicándose con los servicios de usuarios y foro. Permite aplicar acciones administrativas sobre contenidos que incumplan las normas de participación.
-
-### foro-frontend
-
-Implementa la interfaz de NEXO, los formularios, las vistas de navegación y la comunicación HTTP con los microservicios. Incluye los flujos de autenticación, recuperación de contraseña, consulta de temas, participación y moderación según el rol.
+Los mapeos Docker dependen de la configuración de cada equipo: comprobarlos con `docker ps` antes de probar el sistema.
 
 ## 4. Base de datos Oracle
 
-La configuración original de desarrollo utiliza:
+Los scripts de `database/` incluyen:
 
-- Motor: Oracle Database.
-- Servicio: `FREEPDB1`.
-- Usuario/esquema: `FORO_APP`.
-- Conexión local: `localhost:1521`.
+1. `DSY2205_01_estructura_bd.sql`: estructura inicial de las tablas `USUARIOS`, `CATEGORIAS`, `TEMAS` y `COMENTARIOS` y cinco categorías.
+2. `DSY2205_02_datos_prueba.sql`: tres usuarios de demostración, tres temas y tres comentarios. Incluye los correos de prueba y sus contraseñas académicas.
 
-**Tablas principales del esquema base:** `USUARIOS`, `CATEGORIAS`, `TEMAS` y `COMENTARIOS`.
+Para una base **nueva**, preparar `FREEPDB1`, crear el esquema `FORO_APP` con los permisos necesarios, conectarse como ese usuario (por ejemplo, desde DBeaver) y ejecutar los scripts en el orden indicado. No ejecutar de nuevo el script de estructura si ya existen las tablas.
 
-**Scripts incluidos:**
+Los microservicios Usuarios y Foro requieren la variable `FORO_DB_PASSWORD` con la contraseña local de Oracle. La aplicación no debe guardar credenciales reales en Git.
 
-- `database/DSY2205_01_estructura_bd.sql`: crea las tablas principales e inserta cinco categorías.
-- `database/DSY2205_02_datos_prueba.sql`: incorpora usuarios, temas y comentarios de demostración.
+La recuperación de contraseña de demostración **no requiere una tabla adicional**: los códigos se mantienen temporalmente en memoria en `RecuperacionPasswordService`, con vigencia de 10 minutos, un intervalo mínimo entre solicitudes y límite de intentos. Para esa función el servicio debe estar configurado en modo demo con `APP_RECUPERACION_DEMO=true`. El código se registra en el log local y no se envía por correo; esta modalidad no está diseñada para producción.
 
-Para una instalación nueva, crear primero el esquema `FORO_APP` con sus permisos, conectarse desde DBeaver y ejecutar los scripts en el orden indicado. Si existen scripts de evolución del esquema para funcionalidades posteriores, aplicarlos también antes de probarlas.
+## 5. Ejecución local
 
-**Importante:** no volver a ejecutar el script de creación sobre una base que ya contiene esas tablas. Los scripts iniciales corresponden a la estructura base del proyecto; antes de reconstruir desde cero la versión final debe verificarse que estén incluidos los cambios de base de datos exigidos por las funcionalidades nuevas.
-
-## 5. Requisitos previos
-
-- JDK 21.
-- Node.js y npm compatibles con la versión de Angular del proyecto.
-- Oracle Database disponible y esquema `FORO_APP` preparado.
-- Google Chrome para ejecutar las pruebas configuradas con Karma y ChromeHeadless.
-- Maven Wrapper incluido en los microservicios o Maven instalado.
-
-Los microservicios que se conectan a Oracle toman la contraseña desde la variable de entorno `FORO_DB_PASSWORD`. No se debe publicar la contraseña ni incorporarla a Git.
-
-## 6. Ejecución en Windows (desarrollo local)
-
-Abrir terminales independientes en la carpeta raíz del repositorio. En las sesiones que ejecutarán usuarios y foro, configurar previamente la variable de entorno:
+### Opción A: contenedores ya creados en el equipo de demostración
 
 ```powershell
-$env:FORO_DB_PASSWORD = '<contraseña-local-de-Oracle>'
+docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 ```
 
-**Terminal 1 — Usuarios**
+Verificar Oracle, Usuarios, Foro, Moderación y Angular. Acceso al frontend actualizado: **http://localhost:8091**. Para un entorno recién instalado se deben crear/configurar los contenedores y el esquema Oracle; no basta con ejecutar `docker start` si los contenedores no existen.
+
+### Opción B: servicios Java en Windows (sin contenedores de aplicación)
+
+Con Oracle `FREEPDB1` accesible en `localhost:1521`, definir en cada terminal que lo requiera la variable `FORO_DB_PASSWORD` **sin escribir la clave en archivos del repositorio**:
+
+```powershell
+$segura = Read-Host 'Clave de FORO_APP' -AsSecureString
+$env:FORO_DB_PASSWORD = [System.Net.NetworkCredential]::new('', $segura).Password
+```
+
+Ejecutar en terminales separadas desde la raíz del repositorio:
+
+**Usuarios:**
 
 ```powershell
 cd usuarios-service/usuarios-service
 .\mvnw.cmd spring-boot:run
 ```
 
-Servicio: `http://localhost:8081`.
-
-**Terminal 2 — Foro**
+**Foro:**
 
 ```powershell
 cd foro-service
 .\mvnw.cmd spring-boot:run
 ```
 
-Servicio: `http://localhost:8083`.
-
-**Terminal 3 — Moderación**
-
-El servicio de moderación se ejecuta por defecto en el puerto `8084`. Su configuración usa variables para localizar los otros dos servicios. Al ejecutarlos directamente en Windows con los puertos `8081` y `8083`, configurar:
+**Moderación** (si Usuarios y Foro usan sus puertos internos habituales en Windows):
 
 ```powershell
 cd moderacion-service
@@ -142,9 +110,7 @@ $env:FORO_SERVICE_URL = 'http://localhost:8083'
 .\mvnw.cmd spring-boot:run
 ```
 
-Servicio: `http://localhost:8084`.
-
-**Terminal 4 — Frontend Angular**
+**Angular:**
 
 ```powershell
 cd foro-frontend
@@ -152,94 +118,126 @@ npm install
 npm start
 ```
 
-Por defecto, Angular CLI utiliza `http://localhost:4200`. Comprobar que las URLs de las APIs configuradas en el frontend correspondan al entorno que se está utilizando, especialmente al cambiar entre ejecución local y Docker.
+El frontend ejecutado con Angular CLI suele abrir en `http://localhost:4200`. Sus URLs de consumo de APIs deben corresponder al entorno elegido; los puertos Docker de arriba no se aplican automáticamente a `ng serve`.
 
-## 7. APIs REST principales
+## 6. Endpoints REST principales
 
-### Usuarios — Puerto 8081
+### Usuarios (`usuarios-service`)
 
-| Método | Ruta | Descripción |
-| --- | --- | --- |
-| GET | `/api/usuarios` | Consultar usuarios |
-| GET | `/api/usuarios/{id}` | Consultar usuario |
-| POST | `/api/usuarios` | Registrar usuario |
-| PUT | `/api/usuarios/{id}` | Actualizar usuario |
-| DELETE | `/api/usuarios/{id}` | Eliminar usuario |
-| POST | `/api/usuarios/login` | Iniciar sesión |
+- `GET /api/usuarios`, `GET /api/usuarios/{id}`
+- `POST /api/usuarios`, `PUT /api/usuarios/{id}`, `DELETE /api/usuarios/{id}`
+- `POST /api/usuarios/login`
+- `POST /api/usuarios/recuperacion/solicitar`
+- `POST /api/usuarios/recuperacion/restablecer`
 
-El servicio de usuarios dispone también de operaciones para solicitar y completar la recuperación de contraseña.
+### Foro (`foro-service`)
 
-### Foro — Puerto 8083
+- `GET /api/categorias`, `GET /api/categorias/{id}`
+- `GET /api/temas`, `GET /api/temas/{id}`, filtros `?buscar=` y `?categoriaId=`
+- `POST /api/temas`, `PUT /api/temas/{id}`, `DELETE /api/temas/{id}`
+- `GET /api/comentarios`, `GET /api/comentarios/{id}`, filtro `?temaId=`
+- `POST /api/comentarios`, `PUT /api/comentarios/{id}`, `DELETE /api/comentarios/{id}`
 
-| Método | Ruta | Descripción |
-| --- | --- | --- |
-| GET | `/api/categorias` | Listar categorías |
-| GET | `/api/categorias/{id}` | Consultar categoría |
-| GET | `/api/temas` | Listar temas |
-| GET | `/api/temas/{id}` | Consultar tema |
-| GET | `/api/temas?buscar=Java` | Buscar temas |
-| GET | `/api/temas?categoriaId=1` | Filtrar por categoría |
-| POST | `/api/temas` | Publicar tema |
-| PUT | `/api/temas/{id}` | Editar tema |
-| DELETE | `/api/temas/{id}` | Eliminar tema |
-| GET | `/api/comentarios` | Listar comentarios |
-| GET | `/api/comentarios/{id}` | Consultar comentario |
-| GET | `/api/comentarios?temaId=1` | Consultar comentarios de un tema |
-| POST | `/api/comentarios` | Crear comentario |
-| PUT | `/api/comentarios/{id}` | Editar comentario |
-| DELETE | `/api/comentarios/{id}` | Eliminar comentario |
+Las operaciones administrativas se implementan en `moderacion-service`. Consultar sus controladores para rutas y permisos exactos.
 
-Las rutas y los permisos específicos de moderación se implementan en `moderacion-service` y deben consultarse en sus controladores.
+## 7. Pruebas automatizadas: cómo reproducirlas
 
-## 8. Autenticación y permisos
+**Requisitos:** JDK 21 para Java; Node.js/npm y un navegador Chromium compatible para Karma. Las pruebas unitarias Java incorporadas utilizan dobles de prueba y se ejecutaron correctamente desde una copia limpia de GitHub **sin requerir Oracle**. Esto no equivale a demostrar que la aplicación completa funcione sin configurarla.
 
-El sistema distingue los roles `USER` y `ADMIN`:
-
-- `USER`: puede utilizar el foro y administrar su propio contenido, según las reglas establecidas.
-- `ADMIN`: dispone de permisos adicionales para moderar publicaciones y comentarios.
-
-Las operaciones protegidas utilizan autenticación HTTP Basic. Las contraseñas se almacenan mediante hash PBKDF2 con salt, no en texto plano. El flujo de recuperación utiliza un código de verificación para establecer una nueva contraseña.
-
-Este sistema es un desarrollo académico orientado a demostración y pruebas; no debe asumirse que cuenta con todas las medidas necesarias para un despliegue público en producción.
-
-## 9. Pruebas unitarias y calidad de código
-
-Se integraron pruebas automatizadas del frontend con **Jasmine y Karma**, ejecutadas mediante **ChromeHeadless**. La cobertura se genera con `karma-coverage` y se analiza con SonarQube.
-
-**Resultados obtenidos durante la validación final:**
-
-- **173 pruebas unitarias exitosas.**
-- **Cobertura superior al 80 % exigido**, aproximadamente 86 % en los reportes obtenidos.
-- **SonarQube: Quality Gate Passed.**
-
-Para ejecutar las pruebas desde `foro-frontend/`:
+### Angular
 
 ```powershell
+cd foro-frontend
 npm install
-npm test
+npm.cmd test -- --watch=false --browsers=ChromeHeadless --coverage
+Start-Process '.\coverage\foro-frontend\index.html'
 ```
 
-Para una ejecución automatizada sin modo interactivo se puede utilizar la opción `--watch=false` si está admitida por la configuración del proyecto. El archivo `karma.conf.cjs` define ChromeHeadless y genera los resultados en `coverage/foro-frontend/`, incluidos el reporte HTML y `lcov.info`.
+Si Chrome no está en la ruta predeterminada, configurar `CHROME_BIN` con la ruta del ejecutable de Chrome o Brave antes de ejecutar Karma.
 
-Las pruebas funcionales también incluyeron validaciones en Postman, autorización, navegación, operaciones CRUD y verificación de persistencia en Oracle mediante DBeaver.
+### Backend (cada comando desde la carpeta indicada)
 
-## 10. Control de versiones
+**Usuarios:**
 
-El proyecto se desarrolla y versiona mediante Git y GitHub. El repositorio incluye el frontend, los tres microservicios, el arquetipo y los scripts de la base de datos.
+```powershell
+cd usuarios-service/usuarios-service
+.\mvnw.cmd clean verify
+Start-Process '.\target\site\jacoco\index.html'
+```
 
-**Repositorio:** https://github.com/JosMesiasF/dsy2205-foro-backend
+**Foro:**
 
-## 11. Entrega académica
+```powershell
+cd foro-service
+.\mvnw.cmd clean verify
+Start-Process '.\target\site\jacoco\index.html'
+```
 
-La entrega final de la Semana 8 contempla:
+**Moderación:**
 
-1. Código fuente de Angular, microservicios Spring Boot, arquetipo y scripts de Oracle en un archivo `.zip` o `.rar`.
-2. Enlace al repositorio Git en el AVA.
-3. Enlace o grabación de presentación con Kaltura, de máximo 10 minutos.
-4. Demostración del funcionamiento y comunicación de frontend/backend, pruebas unitarias y cobertura de SonarQube.
+```powershell
+cd moderacion-service
+.\mvnw.cmd clean verify
+Start-Process '.\target\site\jacoco\index.html'
+```
 
-No incluir en el comprimido carpetas generadas como `node_modules/`, `target/`, `dist/`, `.angular/`, `.scannerwork/`, ni archivos locales de credenciales. Conservar los archivos de configuración y scripts necesarios para reconstruir el proyecto.
+Los tres comandos se verificaron con éxito desde una nueva copia del repositorio. La prueba de arranque `contextLoads` de Usuarios y Foro se retiró porque necesitaba una configuración real de Oracle; sus pruebas unitarias de negocio se mantienen. Moderación sí conserva y ejecuta su prueba de contexto.
+
+### Resultados de la evaluación
+
+| Componente | Cobertura SonarQube | Estado |
+|---|---:|---|
+| Angular | **86,9 %** | Quality Gate Passed |
+| Usuarios | **90,7 %** | Quality Gate Passed |
+| Foro | **91,2 %** | Quality Gate Passed |
+| Moderación | **97,7 %** | Quality Gate Passed |
+
+En Angular se verificaron **173 pruebas exitosas**. En Foro se verificaron **106 pruebas exitosas**, y en Moderación **21**. Los valores son resultados del entorno de evaluación, no porcentajes fijados por configuración: pueden variar si se modifica el código o se cambia la versión del analizador.
+
+**Nota sobre SonarQube:** los reportes de JaCoCo se generan en `target/site/jacoco/jacoco.xml`, mientras que Angular genera `coverage/foro-frontend/lcov.info`. Los proyectos SonarQube se crearon en una instancia **local** y sus URL no son públicas. Para repetir el análisis, el evaluador debe disponer de SonarQube y autorización de análisis en su propia instancia.
+
+Por ejemplo, para analizar **Foro** tras `clean verify` y con `SONAR_TOKEN` configurado de forma segura:
+
+```powershell
+.\mvnw.cmd org.sonarsource.scanner.maven:sonar-maven-plugin:5.8.0.7211:sonar `
+  '-Dsonar.projectKey=nexo-backend-foro' `
+  '-Dsonar.host.url=http://localhost:9002' `
+  '-Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
+```
+
+Para Usuarios y Moderación usar las claves `nexo-backend-usuarios` y `nexo-backend-moderacion`, respectivamente, desde sus carpetas. No publicar los tokens en el repositorio.
+
+## 8. Diseño y seguridad
+
+- Patrón de separación en capas: **controller → service → repository/model**, con DTO para los datos recibidos y enviados.
+- Componente Angular organizado en vistas, servicios y rutas.
+- Verificación de identidad y roles `USER` / `ADMIN` para limitar las acciones sobre contenidos.
+- Hash de contraseñas PBKDF2 con salt.
+- Validaciones de campos y contraseña. La recuperación exige al menos una minúscula, una mayúscula, un número, un carácter especial y una longitud de 8 a 20 caracteres.
+- Diseño visual con Bootstrap y distribución responsive para diferentes tamaños de pantalla.
+
+El sistema es académico y la modalidad de recuperación en logs está restringida al uso local de demostración. No se presenta como configuración segura para producción.
+
+## 9. Control de versiones y entrega EFT
+
+Repositorio: https://github.com/JosMesiasF/dsy2205-foro-backend
+
+La entrega de Semana 9 incluye:
+
+1. ZIP del código fuente Angular, tres microservicios, arquetipo Maven, scripts Oracle y esta documentación.
+2. Enlace de GitHub en AVA.
+3. Video grabado con Kaltura de **10 a 15 minutos**, mostrando proyecto, funcionamiento, integración, patrón/arquetipo y cobertura.
+
+La demostración de NEXO y de Oracle/Docker se hace de forma local conforme a la indicación del profesor, aunque el enunciado genérico de la pauta mencione Cloud. No se ha sustituido el proyecto original por el ejemplo de tienda indicado en otro apartado de las instrucciones.
+
+Para generar un ZIP reproducible con el contenido *versionado*, ejecutar desde la raíz tras confirmar el commit de entrega:
+
+```powershell
+git archive --format=zip --output=..\NEXO_DSY2205_EFT_S9.zip HEAD
+```
+
+`git archive` no agrega archivos temporales no versionados como `target/`, `node_modules/`, `.sonar/` ni credenciales locales. Verificar los archivos del ZIP antes de entregarlo. No publicar tokens, contraseñas reales ni datos personales en código o evidencia.
 
 ---
 
-*Proyecto académico: Desarrollo Full Stack III (DSY2205), Duoc UC.*
+Proyecto académico: Desarrollo Full Stack III (DSY2205) — Duoc UC.
