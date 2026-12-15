@@ -38,3 +38,5 @@ Thumbs.db
 # Archivos generados por SonarQube
 **/.scannerwork/
 **/coverage/
+
+**/.sonar/
